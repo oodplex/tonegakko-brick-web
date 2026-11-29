@@ -1,12 +1,18 @@
-# TONEGAKKO — An Island of Sound (`0.49.0` Web)
+# TONEGAKKO — An Island of Sound (`0.49.2` Web)
 
-Play **Tonegakko `0.49.0` Risograph Edition** directly in your browser: an island of musical creatures where you wake them up, mix their rhythms and moods, and discover 32 hidden styles to invite 14 new friends ashore. The same C99 synth engine and 14 starter sounds as the Brick build, compiled into a single WebAssembly bundle.
+Play **Tonegakko `0.49.2` Risograph Edition** directly in your browser: an island of musical creatures where you wake them up, mix their rhythms and moods, and discover 32 hidden styles to invite 14 new friends ashore. The same C99 synth engine and 14 starter sounds as the Brick build, compiled into a single WebAssembly bundle.
 
 **Play live:** https://oodplex.github.io/tonegakko-brick-web/
 
 ![14 Tactile 3D-to-Riso Sonari 360-degree turntable](sonari-turntable.gif)
 
-## What's New in `0.49.0`
+## What's New in `0.49.2`
+- **The starter quiz, rewritten:** ten clearer questions, two for each of five leanings (pace, colour, heart, room, touch), and each says whether it is about you or about your ears.
+- **Who you are:** after the questions you get a type (THE MIDNIGHT DREAMER, THE GOLDEN TOE-TAPPER and fourteen more), five bars with a line about each, and NOT ME or THAT IS ME!
+- **Your band and your fortune:** each creature's card gives a reason that matches your answers, the island's tuning is said in plain words, and a fortune page sends you off with three lines and three lucky things.
+- **From `0.49.1`:** chapters 5 and 6 give the tempo and the moods back, LISTEN no longer starts while you read, UNDO works after a slider, SKIP and CHAPTERS AGAIN ask first, and overlapping text is cleared up.
+
+## In `0.49.0`
 - **Six chapters that teach as you play:** one creature and one idea of music each: A VOICE, THE BEAT (clap along), A TUNE, HIGH AND LOW (echo me), FAST AND SLOW, GRUMPY OR SUNNY. Each ends with its word in the Book's WORDS page. A short starter quiz picks your band before the boat ride.
 - **Record a sound:** give any creature a voice of your own through the microphone.
 - **Help that grows:** it starts simple and adds a card with every new thing you unlock.
