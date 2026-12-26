@@ -2,9 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Tonegakko" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" id="themeColor" content="#f7f2e8" />
   <title>Tonegakko — An Island of Sound</title>
   <meta name="description" content="Wake musical Sonari creatures, discover 32 island styles, and welcome 14 friends ashore in this Risograph musical discovery game." />
@@ -200,11 +205,14 @@
       image-rendering: crisp-edges;
       outline: none;
       background: var(--paper);
-      touch-action: none;
+      touch-action: none;             /* (one finger is the game's; two may pinch, but not on the keys: .may-pinch) */
       cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
     }
+
+    #canvas.may-pinch { touch-action: pinch-zoom; }
+    #canvas.may-pan { touch-action: pan-x pan-y pinch-zoom; }
 
     #canvas.dragging {
       cursor: grabbing;
@@ -658,20 +666,133 @@
       .gbtn.btn-sh { min-width: 54px; }
     }
 
-    /* (0.45) upright phone: edge-to-edge native game frame, zero extra web header or footer! */
+    /* (0.45) upright phone: edge-to-edge native game frame, zero extra web header or footer!
+       (0.49.4) the whole of it: no border, no shadow, no margin but what the phone keeps for itself (its clock, its
+       home bar); the page never scrolls or bounces under a finger, and the type is scaled smoothly, not by pixels */
     @media (orientation: portrait) and (max-width: 820px) {
+      html, body { height: 100%; overflow: hidden; background-image: none; }
+      body { position: fixed; inset: 0; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
       .masthead, .colophon { display: none; }
       .shell {
-        padding: calc(env(safe-area-inset-top, 0px) + 6px) 6px calc(env(safe-area-inset-bottom, 0px) + 10px);
+        padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+                 env(safe-area-inset-left, 0px);
+        gap: 0;
+        height: 100dvh;
+        justify-content: center;
+      }
+      .stage-wrap {
+        max-width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 1024 / var(--frame-h)));
+        border: 0;
+        box-shadow: none;
+        background: transparent;
+      }
+      #canvas { image-rendering: auto; }
+      .overlay { padding: 14px; }
+      .overlay-card { padding: 26px 22px; }
+      .overlay-title { font-size: 40px; }
+      .overlay-sub { font-size: 19px; }
+      .wake-btn { width: 100%; font-size: 26px; padding: 18px 20px; }
+    }
+
+    /* (0.49.3) a phone on its side: the game has the whole height (the header and the hints took a third of it) */
+    @media (orientation: landscape) and (max-height: 500px) {
+      .masthead, .colophon { display: none; }
+      .shell {
+        padding: 4px calc(env(safe-area-inset-right, 0px) + 6px) 4px calc(env(safe-area-inset-left, 0px) + 6px);
         gap: 0;
         min-height: 100dvh;
         justify-content: center;
       }
       .stage-wrap {
-        max-width: min(100%, calc((100dvh - 18px) * 1024 / var(--frame-h)));
-        box-shadow: 4px 4px 0 var(--pink), -2px -2px 0 var(--yel);
+        max-width: calc((100dvh - 10px) * 1024 / var(--frame-h));
+        border-width: 2px;
+        box-shadow: none;
       }
+      #canvas { image-rendering: auto; }
     }
+    /* ---- (0.50) SAVE A CLIP: the clip just recorded, to look at and keep ---- */
+    .clip-card { display: flex; flex-direction: column; gap: 10px; padding: 16px 20px 18px; max-height: 100%; min-height: 0; }
+    .clip-card video {
+      display: block;
+      aspect-ratio: 1;
+      width: min(400px, 100%);
+      min-height: 0;
+      flex: 0 1 auto;
+      margin: 0 auto;
+      object-fit: contain;
+      background: var(--paper-2);
+      border: 2px solid var(--ink);
+    }
+    .clip-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .clip-card .overlay-title { font-size: 26px; margin: 0; }
+    .clip-card .overlay-sub { font-size: 15px; margin: 0; }
+    .clip-row { display: flex; gap: 10px; }
+    .clip-row button { flex: 1 1 0; width: auto; font-size: 18px; padding: 10px 8px; }
+    .clip-row .quiet { background: var(--paper-white); box-shadow: 2px 2px 0 var(--ink); font-size: 16px; }
+    .clip-row .quiet:hover { background: var(--paper-2); }
+    .clip-card button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+    @media (orientation: portrait) and (max-width: 820px) {
+      .clip-card { width: 100%; padding: 18px; }
+      .clip-card .overlay-title { font-size: 32px; }
+      .clip-card .overlay-sub { font-size: 17px; }
+      .clip-row button { font-size: 21px; padding: 15px 6px; }
+      .clip-row .quiet { font-size: 18px; }
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      #clipOverlay { padding: 8px; }
+      .clip-card { flex-direction: row; align-items: center; max-width: none; padding: 10px; }
+      .clip-card video { width: 46%; height: auto; flex: 0 0 auto; margin: 0; }
+      .clip-side { flex: 1 1 0; gap: 7px; }
+      .clip-card .overlay-title { font-size: 20px; }
+      .clip-card .overlay-sub { font-size: 12.5px; line-height: 1.25; }
+      .clip-row button, .clip-row .quiet { font-size: 14px; padding: 8px 4px; }
+    }
+    /* ---- (0.51) AN ISLAND AS A LINK: sent, or pasted to be opened ---- */
+    .link-card { display: flex; flex-direction: column; gap: 12px; width: 100%; padding: 20px 24px 22px; text-align: left; }
+    .link-card .overlay-title { font-size: 28px; margin: 0; }
+    .link-card .overlay-sub { font-size: 16px; margin: 0; }
+    .link-card .overlay-sub[role="status"]:empty { display: none; }
+    .link-card input {
+      width: 100%;
+      box-sizing: border-box;
+      font-family: 'Space Mono', monospace;
+      font-size: 16px;                   /* (smaller, and an iPhone zooms the page to it) */
+      color: var(--ink);
+      background: var(--paper-2);
+      border: 2px solid var(--ink);
+      border-radius: 0;
+      padding: 12px 10px;
+      text-overflow: ellipsis;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    .link-card input:focus-visible, .link-card button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+    .link-say { color: var(--red-deep, #b3261e) !important; font-weight: 700; }
+    .start-own {
+      appearance: none;
+      border: 0;
+      background: none;
+      color: var(--ink);
+      font: 700 17px 'Barlow Semi Condensed', sans-serif;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      padding: 14px 10px 6px;
+      cursor: pointer;
+    }
+    [hidden] { display: none !important; }
+    @media (orientation: portrait) and (max-width: 820px) {
+      .link-card .overlay-title { font-size: 32px; }
+      .link-card .overlay-sub { font-size: 18px; }
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      #linkOverlay { padding: 8px; }
+      .link-card { max-width: 560px; gap: 8px; padding: 12px 16px 14px; }
+      .link-card .overlay-title { font-size: 22px; }
+      .link-card .overlay-sub { font-size: 14px; }
+      .link-card input { padding: 7px 8px; }
+    }
+    #dvh { position: fixed; top: 0; left: 0; width: 0; height: 100dvh; visibility: hidden; pointer-events: none; }
+    .hint[hidden] { display: none; }
   </style>
 </head>
 <body>
@@ -681,7 +802,7 @@
         <div class="wordmark" aria-label="TONEGAKKO">
           <span class="c1">TO</span><span class="c2">NE</span><span class="c1">GA</span><span class="c2">KK</span><span class="c1">O</span>
         </div>
-        <span class="badge">0.49.2</span>
+        <span class="badge">0.51</span>
       </div>
     </header>
 
@@ -692,8 +813,41 @@
           <h1 class="overlay-title">TONEGAKKO</h1>
           <p class="overlay-sub" id="statusText">An island of musical creatures. Wake them up, mix their beats and tunes, and discover 32 styles to invite new friends ashore.</p>
           <button class="wake-btn" id="wakeBtn" type="button" disabled>Loading…</button>
-          <p style="margin:10px 0 0;font-size:13px;color:var(--muted);">Six short chapters teach you as you play. Skip anytime.</p>
+          <button class="start-own" id="ownBtn" type="button" hidden>Go to my own island</button>
+          <p id="startNote" style="margin:10px 0 0;font-size:13px;color:var(--muted);">Six short chapters teach you as you play. Skip anytime.</p>
           <div class="loader-bar" id="loaderBar"><div class="loader-fill" id="loaderFill"></div></div>
+        </div>
+      </div>
+      <div class="overlay hidden" id="linkOverlay" role="dialog" aria-modal="true" aria-labelledby="linkTitle" inert>
+        <div class="overlay-card link-card">
+          <h2 class="overlay-title" id="linkTitle">Send this island</h2>
+          <p class="overlay-sub" id="linkText"></p>
+          <input id="linkBox" type="text" aria-labelledby="linkTitle" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <p class="overlay-sub link-say" id="linkSay" role="status"></p>
+          <div class="clip-row">
+            <button class="wake-btn" id="linkDo" type="button">Share</button>
+            <button class="wake-btn" id="linkCopy" type="button">Copy</button>
+          </div>
+          <div class="clip-row">
+            <button class="wake-btn quiet" id="linkBack" type="button">Back</button>
+          </div>
+        </div>
+      </div>
+      <div class="overlay hidden" id="clipOverlay" role="dialog" aria-modal="true" aria-labelledby="clipTitle" inert>
+        <div class="overlay-card clip-card">
+          <video id="clipVideo" playsinline loop controls></video>
+          <div class="clip-side">
+            <h2 class="overlay-title" id="clipTitle">Your clip</h2>
+            <p class="overlay-sub" id="clipText"></p>
+            <div class="clip-row">
+              <button class="wake-btn" id="clipSave" type="button">Save</button>
+              <button class="wake-btn" id="clipShare" type="button">Share</button>
+            </div>
+            <div class="clip-row">
+              <button class="wake-btn quiet" id="clipAgain" type="button">New clip</button>
+              <button class="wake-btn quiet" id="clipBack" type="button">Back</button>
+            </div>
+          </div>
         </div>
       </div>
     </main>
@@ -703,28 +857,31 @@
     <footer class="colophon">
       <div class="hint-row">
         <span class="hint-cat">Mouse / Touch</span>
-        <span class="hint"><strong>Click/Tap</strong> Sonari, tabs, steps, stamps &amp; menus</span>
-        <span class="hint"><strong>Double-click</strong> Sonari → Close-Up</span>
-        <span class="hint"><strong>Drag</strong> Sonari (phrase/pitch), knobs, steps, reeds &amp; BPM</span>
-        <span class="hint"><strong>Scroll</strong> knob/pitch/BPM</span>
+        <span class="hint"><strong>Click a creature</strong> Wake it, or let it rest</span>
+        <span class="hint" data-from="3"><strong>Drag it up or down</strong> Pitch</span>
+        <span class="hint" data-from="4"><strong>Drag it sideways</strong> Another tune</span>
+        <span class="hint" data-from="6"><strong>Double-click it</strong> Its sound page</span>
+        <span class="hint" data-from="5"><strong>Drag or scroll</strong> Sliders and knobs</span>
         <span class="hint"><strong>Right-click</strong> Back</span>
       </div>
       <div class="hint-row">
         <span class="hint-cat">Keyboard</span>
         <span class="hint"><kbd>Space</kbd>Play</span>
-        <span class="hint"><kbd>↑↓←→</kbd>Move</span>
-        <span class="hint"><kbd>Shift+↑↓←→</kbd>Edit</span>
-        <span class="hint"><kbd>D F G H J K L ;</kbd>Play Scale</span>
-        <span class="hint"><kbd>'</kbd>High Octave</span>
-        <span class="hint"><kbd>[</kbd><kbd>]</kbd>Pages</span>
-        <span class="hint"><kbd>Tab</kbd>Actions / Hold Map</span>
+        <span class="hint"><kbd>← →</kbd>Choose a creature</span>
+        <span class="hint" data-from="3"><kbd>D F G H J K L ;</kbd>Play the notes</span>
+        <span class="hint" data-from="3"><kbd>'</kbd>Higher notes</span>
+        <span class="hint" data-from="5"><kbd>Shift+↑↓←→</kbd>Change a value</span>
+        <span class="hint" data-from="6"><kbd>[</kbd><kbd>]</kbd>Pages</span>
+        <span class="hint" data-from="6"><kbd>Tab</kbd>Actions, hold for the map</span>
         <span class="hint"><kbd>Esc</kbd>Back</span>
-        <span class="hint"><kbd>⌘Z</kbd>Undo</span>
+        <span class="hint" data-from="3"><kbd>⌘Z</kbd>Undo</span>
         <span class="hint"><kbd>M</kbd>Menu</span>
-        <span class="hint">· Auto-saves in browser · USB/BT gamepads supported</span>
+        <span class="hint">Your island saves itself in this browser.</span>
       </div>
     </footer>
   </div>
+
+  <div id="dvh"></div>
 
   <script>
     const canvas = document.getElementById('canvas');
@@ -759,6 +916,7 @@
     }
 
     function unlockAudio() {
+      if (tgClip.showing) return;        // (the island is quiet while its clip is played back)
       const ctx = getAudioCtx();
       if (ctx && ctx.state !== 'running') {
         ctx.resume().then(updateSoundUI).catch(() => {});
@@ -766,6 +924,409 @@
         updateSoundUI();
       }
     }
+
+    // ---- (0.50) SAVE A CLIP: fifteen seconds of the island, with its sound (brick/riso_clip.h) ----
+    // The game says when it begins and ends, and calls frame() just after it has drawn each picture (a WebGL canvas
+    // can be read only then). Here the picture goes on a square sheet of the island's paper with the game's name over
+    // it, and that sheet and the game's sound go to the browser's recorder. Square, because every app that takes
+    // short videos takes a square one whole. Nothing leaves the device: the video is a file in this page until the
+    // player saves or shares it.
+    const tgClip = (() => {
+      const SIDE = 1080, PIC_W = 1024, PIC_H = 768, FPS = 30, FADE = 0.25;
+      const $ = (id) => document.getElementById(id);
+      const card = $('clipOverlay'), video = $('clipVideo'), text = $('clipText');
+      const saveBtn = $('clipSave'), shareBtn = $('clipShare'), againBtn = $('clipAgain'), backBtn = $('clipBack');
+      const sheet = document.createElement('canvas');
+      const pen = sheet.getContext('2d', { alpha: false });
+      // MP4 first: every phone and every app plays it. (Its sound as AAC, asked for by name: a browser that says yes to
+      // plain "video/mp4" may mean codecs that an iPhone cannot play.) WebM where there is no MP4: Firefox
+      const TYPES = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.4D0028,mp4a.40.2',
+        'video/mp4;codecs=avc1.42E028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+        'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
+      let run = null;                    // the recording under way
+      let file = null, url = '', kept = true, askT = 0;
+      const api = { showing: false, can, start, frame, stop };
+
+      const soundOut = () => {
+        const S = (window.Module && Module.SDL2) || window.SDL2;
+        return S && S.audio && S.audio.scriptProcessorNode;
+      };
+
+      function can() {
+        return !!(window.MediaRecorder && MediaRecorder.isTypeSupported && sheet.captureStream
+          && TYPES.some((t) => MediaRecorder.isTypeSupported(t)));
+      }
+
+      function paper() {                 // the sheet round the picture, in the print edition's own paper
+        const ed = Module._bk_web_get_edition() % ED_BG.length, dark = ed === 3, mid = SIDE / 2;
+        pen.fillStyle = ED_BG[ed];
+        pen.fillRect(0, 0, SIDE, SIDE);
+        pen.font = "800 112px 'Barlow Semi Condensed', 'Arial Narrow', sans-serif";
+        pen.textBaseline = 'middle';
+        const parts = ['TO', 'NE', 'GA', 'KK', 'O'], gap = 5;
+        const wide = parts.reduce((w, s) => w + pen.measureText(s).width + gap, -gap);
+        let x = mid - wide / 2;
+        parts.forEach((s, i) => {
+          pen.fillStyle = i % 2 ? '#f656a2' : '#1c86d4';
+          pen.fillText(s, x, 92);
+          x += pen.measureText(s).width + gap;
+        });
+        pen.font = "700 44px 'Barlow Semi Condensed', 'Arial Narrow', sans-serif";
+        pen.fillStyle = dark ? '#f7f2e8' : '#201c30';
+        pen.textAlign = 'center';
+        pen.fillText('An island of sound', mid, 1012);
+        pen.textAlign = 'start';
+        pen.fillRect((SIDE - PIC_W) / 2 - 4, 172 - 4, PIC_W + 8, PIC_H + 8);
+      }
+
+      function start() {
+        const S = (window.Module && Module.SDL2) || window.SDL2;
+        const ctx = S && S.audioContext;
+        if (run || api.showing || !ctx || !can()) return false;
+        const mine = { ctx, rec: null, chunks: [], node: null, last: -1e9, t0: 0, done: false };
+        try {
+          sheet.width = sheet.height = SIDE;
+          paper();
+          mine.gain = ctx.createGain();
+          mine.dest = ctx.createMediaStreamDestination();
+          mine.gain.connect(mine.dest);
+          mine.stream = sheet.captureStream(FPS);
+          mine.dest.stream.getAudioTracks().forEach((t) => mine.stream.addTrack(t));
+          const mimeType = TYPES.find((t) => MediaRecorder.isTypeSupported(t));
+          mine.rec = new MediaRecorder(mine.stream, { mimeType, videoBitsPerSecond: 8000000, audioBitsPerSecond: 192000 });
+        } catch (e) {
+          console.warn('clip:', e);
+          letGo(mine);
+          return false;
+        }
+        mine.rec.ondataavailable = (e) => { if (e.data && e.data.size) mine.chunks.push(e.data); };
+        mine.rec.onstop = () => finish(mine);
+        mine.rec.onerror = (e) => { console.warn('clip:', e.error || e); fail(mine); };
+        run = mine;
+        return true;
+      }
+
+      function frame(tall) {             // the game's picture, TALL of its 768 lines (a short phone shows less sky)
+        const m = run, now = performance.now();
+        if (!m || m.done || now - m.last < 1000 / FPS - 5) return;
+        m.last = now;
+        const node = soundOut();         // (the game may open its sound again with a longer block meanwhile)
+        if (node && node !== m.node) {
+          if (m.node) { try { m.node.disconnect(m.gain); } catch (_) {} }
+          node.connect(m.gain);
+          m.node = node;
+        }
+        pen.drawImage(canvas, 0, 0, PIC_W, tall, (SIDE - PIC_W) / 2, 172 + (PIC_H - tall) / 2, PIC_W, tall);
+        if (m.rec.state === 'inactive') {   // (from the first picture on: never a blank sheet)
+          try { m.rec.start(1000); m.t0 = now; } catch (e) { console.warn('clip:', e); fail(m); }
+        }
+      }
+
+      function stop() {                  // the sound fades over the last picture, then the recorder closes the file
+        const m = run;
+        if (!m || m.done) return;
+        m.done = true;
+        m.len = m.t0 ? (performance.now() - m.t0) / 1000 : 0;
+        if (m.rec.state === 'inactive') { letGo(m); Module._bk_web_clip_end(2); return; }
+        const g = m.gain.gain, t = m.ctx.currentTime;
+        g.setValueAtTime(1, t);
+        g.linearRampToValueAtTime(0, t + FADE);
+        setTimeout(() => { if (m.rec.state !== 'inactive') m.rec.stop(); }, FADE * 1000 + 60);
+      }
+
+      function letGo(m) {
+        if (m.node) { try { m.node.disconnect(m.gain); } catch (_) {} }
+        if (m.stream) m.stream.getTracks().forEach((t) => t.stop());
+        if (run === m) run = null;
+      }
+
+      function fail(m) {
+        if (run !== m) return;
+        m.rec.onstop = null;
+        letGo(m);
+        if (Module._bk_web_clip_end) Module._bk_web_clip_end(1);
+      }
+
+      function finish(m) {
+        const early = !m.done;           // (the recorder ended by itself: what it has is kept)
+        letGo(m);
+        if (early && Module._bk_web_clip_end) Module._bk_web_clip_end(0);
+        const type = (m.rec.mimeType || 'video/webm').split(';')[0], mp4 = type === 'video/mp4';
+        const blob = new Blob(m.chunks, { type });
+        if (!blob.size) { if (Module._bk_web_clip_end) Module._bk_web_clip_end(1); return; }
+        const d = new Date(), two = (n) => String(n).padStart(2, '0');
+        const name = `tonegakko-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}`;
+        file = new File([blob], name + (mp4 ? '.mp4' : '.webm'), { type });
+        const secs = Math.max(1, Math.round(m.len || (performance.now() - m.t0) / 1000));
+        show(`${secs} second${secs === 1 ? '' : 's'}, ${mp4 ? 'MP4' : 'WebM'}, ${(blob.size / 1048576).toFixed(1)} MB.`, mp4);
+      }
+
+      function show(about, mp4) {
+        const S = (window.Module && Module.SDL2) || window.SDL2;
+        let share = false;
+        try { share = !!(navigator.canShare && navigator.canShare({ files: [file] })); } catch (_) {}
+        const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+        shareBtn.hidden = !share;
+        text.textContent = about + (share && apple ? ' Share, then Save Video, puts it in Photos.'
+          : mp4 ? '' : ' Some apps take only MP4: Chrome and Safari save that.');
+        kept = false;
+        unask();
+        api.showing = true;
+        if (S && S.audioContext) S.audioContext.suspend().catch(() => {});
+        url = URL.createObjectURL(file);
+        video.src = url;
+        video.muted = false;
+        card.classList.remove('hidden');
+        card.inert = false;
+        saveBtn.focus({ preventScroll: true });
+        video.play().catch(() => {       // (a page may not begin a sound by itself: then without it, a tap away)
+          video.muted = true;
+          video.play().catch(() => {});
+        });
+      }
+
+      function hide() {
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+        URL.revokeObjectURL(url);
+        file = null;
+        card.classList.add('hidden');
+        card.inert = true;
+        api.showing = false;
+        Module._bk_web_clip_end(2);
+        audioWatch.opened = performance.now();   // (the pause was ours, not a slow device's)
+        unlockAudio();
+        refocusCanvas();
+      }
+
+      function save() {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(file);
+        a.download = file.name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        kept = true;
+        unask();
+      }
+
+      function share() {
+        video.pause();
+        navigator.share({ files: [file], title: 'Tonegakko' }).then(() => { kept = true; unask(); }, (e) => {
+          if (e.name !== 'AbortError') text.textContent = 'This browser would not share it. Save it instead.';
+        });
+      }
+
+      function unask() {
+        clearTimeout(askT);
+        againBtn.textContent = 'New clip';
+        backBtn.textContent = 'Back';
+        againBtn.asked = backBtn.asked = false;
+      }
+      function leave(btn, then) {        // a clip not saved yet: asked first, on the button itself
+        if (!kept && !btn.asked) {
+          unask();
+          btn.asked = true;
+          btn.textContent = 'Lose this clip?';
+          askT = setTimeout(unask, 4000);
+          return;
+        }
+        hide();
+        if (then) then();
+      }
+
+      saveBtn.addEventListener('click', save);
+      shareBtn.addEventListener('click', share);
+      backBtn.addEventListener('click', () => leave(backBtn));
+      againBtn.addEventListener('click', () => leave(againBtn, () => Module._bk_web_clip_again()));
+      document.addEventListener('visibilitychange', () => {   // (a hidden page draws nothing: the clip ends there)
+        if (document.hidden && run && !run.done) {
+          stop();
+          Module._bk_web_clip_end(0);
+        }
+      });
+      // The keys are the card's while it is up: the game listens on the window too, and would play on, or keep Enter
+      // and Space from the buttons. (A key let go that went down before is still the game's to hear.)
+      const held = new Set();
+      window.addEventListener('keydown', (e) => {
+        if (!api.showing) return;
+        held.add(e.code);
+        e.stopImmediatePropagation();
+        if (e.key === 'Escape') { e.preventDefault(); leave(backBtn); }
+      }, true);
+      window.addEventListener('keypress', (e) => { if (api.showing) e.stopImmediatePropagation(); }, true);
+      window.addEventListener('keyup', (e) => { if (held.delete(e.code)) e.stopImmediatePropagation(); }, true);
+      return api;
+    })();
+    window.tgClip = tgClip;
+
+    // ---- (0.51) AN ISLAND AS A LINK (brick/riso_link.h) ----
+    // The whole island is in the link, after its '#': a browser keeps that part to itself, so no site ever sees it.
+    // The game writes and reads those letters; the page hands the link over, finds one in its own address or in what
+    // is pasted, and gives its letters to the game at the start (/visit.txt). What a link holds is never put into the
+    // page as anything but text.
+    const tgLink = (() => {
+      const HOME = 'https://oodplex.github.io/tonegakko-brick-web/';
+      const $ = (id) => document.getElementById(id);
+      const card = $('linkOverlay'), title = $('linkTitle'), text = $('linkText'), box = $('linkBox'), say = $('linkSay');
+      const doBtn = $('linkDo'), copyBtn = $('linkCopy'), backBtn = $('linkBack');
+      const api = { showing: false, here, send, ask, leave, take };
+      let asking = false, next = '';
+
+      function find(s) {                 // the letters in a link, or a link in a longer message; or the letters alone
+        const m = /[#&?]isle=([\w-]{12,20000})/.exec(s) || /^\s*(1[\w-]{120,20000})\s*$/.exec(s);
+        return m ? m[1] : '';
+      }
+      function here() { return find(location.hash); }
+
+      function base() {                  // (inside another page's frame this address opens nothing: the game's own does)
+        let framed = true;
+        try { framed = window.self !== window.top; } catch (_) {}
+        return framed || !/^https?:$/.test(location.protocol) ? HOME : location.origin + location.pathname;
+      }
+
+      function show() {
+        say.textContent = '';
+        copyBtn.textContent = 'Copy';
+        api.showing = true;
+        card.classList.remove('hidden');
+        card.inert = false;
+      }
+      function hide() {
+        box.blur();
+        card.classList.add('hidden');
+        card.inert = true;
+        api.showing = false;
+        refocusCanvas();
+      }
+
+      function send(letters) {
+        asking = false;
+        title.textContent = 'Send this island';
+        text.textContent = 'Whoever opens this link gets their own copy to play. Yours stays as it is. '
+          + 'Keep the link yourself and it is a spare. Recorded voices are not in it.';
+        box.readOnly = true;
+        box.value = base() + '#isle=' + letters;
+        box.placeholder = '';
+        doBtn.textContent = 'Share';
+        doBtn.hidden = !navigator.share;
+        copyBtn.hidden = false;
+        show();
+        (doBtn.hidden ? copyBtn : doBtn).focus({ preventScroll: true });
+      }
+
+      function ask() {
+        asking = true;
+        title.textContent = 'Open an island link';
+        text.textContent = 'Paste a link someone sent you. Their island opens beside yours, and nothing of yours changes.';
+        box.readOnly = false;
+        box.value = '';
+        box.placeholder = 'Paste the link here';
+        doBtn.textContent = 'Open it';
+        doBtn.hidden = false;
+        copyBtn.hidden = true;
+        show();
+        box.focus({ preventScroll: true });
+      }
+
+      function open() {
+        const letters = find(box.value);
+        if (!letters) {
+          say.textContent = box.value.trim() ? 'That is not an island link. Copy all of it, then paste it again.' : 'Paste a link first.';
+          box.focus({ preventScroll: true });
+          return;
+        }
+        Module.FS.writeFile('/visit.txt', letters);
+        if (!Module._bk_web_link_go()) {
+          say.textContent = 'Part of that link is missing. Ask for it again.';
+          return;
+        }
+        next = letters;
+        hide();
+      }
+
+      function leave() {                 // (the game: just before it starts again) the address the next start will read
+        try {
+          history.replaceState(null, '', location.pathname + location.search + (next ? '#isle=' + next : ''));
+        } catch (_) {
+          location.hash = next ? 'isle=' + next : '';
+        }
+      }
+
+      function take() {                  // at the start: the address's letters, to the game
+        const letters = here();
+        if (letters) Module.FS.writeFile('/visit.txt', letters);
+      }
+
+      function copy() {
+        const old = () => {              // (an older browser, or a frame that is not let near the clipboard)
+          box.focus();
+          box.setSelectionRange(0, box.value.length);
+          let ok = false;
+          try { ok = document.execCommand('copy'); } catch (_) {}
+          done(ok);
+        };
+        const done = (ok) => {
+          copyBtn.textContent = ok ? 'Copied' : 'Copy';
+          say.textContent = ok ? '' : 'This browser would not copy it. The link is selected: copy it from there.';
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(box.value).then(() => done(true), old);
+        else old();
+      }
+
+      function share() {
+        navigator.share({ title: 'Tonegakko', text: 'Come and play my island.', url: box.value }).catch((e) => {
+          if (e.name !== 'AbortError') say.textContent = 'This browser would not share it. Copy it instead.';
+        });
+      }
+
+      doBtn.addEventListener('click', () => (asking ? open() : share()));
+      copyBtn.addEventListener('click', copy);
+      backBtn.addEventListener('click', hide);
+      box.addEventListener('focus', () => { if (!asking) box.select(); });
+      // A link opened in the tab the game is already in changes only the '#': that is a visit too
+      window.addEventListener('hashchange', () => {
+        const letters = here();
+        if (!letters) return;
+        if (!started) { greet(); return; }
+        Module.FS.writeFile('/visit.txt', letters);
+        if (Module._bk_web_link_go()) next = letters;
+      });
+      const held = new Set();            // (the keys are the card's while it is up: as for a clip's)
+      window.addEventListener('keydown', (e) => {
+        if (!api.showing) return;
+        held.add(e.code);
+        e.stopImmediatePropagation();
+        if (e.key === 'Escape') { e.preventDefault(); hide(); }
+        else if (e.key === 'Enter' && asking && e.target === box) { e.preventDefault(); open(); }
+      }, true);
+      window.addEventListener('keypress', (e) => { if (api.showing) e.stopImmediatePropagation(); }, true);
+      window.addEventListener('keyup', (e) => { if (held.delete(e.code)) e.stopImmediatePropagation(); }, true);
+      return api;
+    })();
+    window.tgLink = tgLink;
+
+    // The game keeps its changes a few seconds after the last one. A page being hidden or closed does not have them.
+    const saveNow = () => { if (started && Module._bk_web_save_now) Module._bk_web_save_now(); };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
+    window.addEventListener('pagehide', saveNow);
+
+    function greet() {                   // the first card's words: a link's island, or the player's own
+      const v = !!tgLink.here();
+      statusText.textContent = v
+        ? 'Someone sent you their island. Go ashore, wake its creatures and change what you like. Theirs stays as it was.'
+        : 'An island of musical creatures. Wake them up, mix their beats and tunes, and discover 32 hidden styles to invite new friends ashore.';
+      wakeBtn.textContent = v ? 'Visit the island' : 'Start Playing';
+      document.getElementById('ownBtn').hidden = !v;
+      document.getElementById('startNote').hidden = v;
+    }
+    document.getElementById('ownBtn').addEventListener('click', () => {
+      tgLink.leave();
+      greet();
+      startIsland();
+    });
 
     // ---- THE SOUND'S BLOCK: short, so a key answers fast; longer if this device cannot keep up ----
     // The game makes its sound a block at a time on this page's own thread. A short block (512 frames, about
@@ -854,11 +1415,14 @@
       }
       started = true;
       overlay.classList.add('hidden');
+      // (an iPhone's silent switch mutes a page's sound unless the page says that it plays music)
+      if (navigator.audioSession) { try { navigator.audioSession.type = 'playback'; } catch (_) {} }
       {
         const n = wantedBuf();
         if (n && Module._bk_web_audio_buf) audioWatch.buf = Module._bk_web_audio_buf(n);
       }
       try {
+        tgLink.take();
         Module.callMain([]);
       } catch (e) {
         if (e !== 'unwind') console.error(e);
@@ -905,20 +1469,50 @@
       }
     }
     window.tgToggleFullscreen = toggleFullscreen;
+    // (an iPhone's browser gives a page no full screen: there it is had by adding the page to the Home Screen)
+    window.tgFullHow = () => (navigator.standalone || matchMedia('(display-mode: standalone)').matches) ? 2
+      : (document.fullscreenEnabled || document.webkitFullscreenEnabled) ? 1 : 0;
 
     // ---- THE FRAME ----
     // Every control is drawn by the game inside the frame: the 1024 x 768 game with its dock under it. On a phone
-    // held upright the dock grows into a big companion status strip + 3x2 button grid.
+    // held upright the frame is as tall as the screen (0.49.3), and the game fills what is under its picture with
+    // large words, buttons and sliders (riso_phone.h); 1256 is the shortest, a strip and the dock's buttons.
+    const dvh = document.getElementById('dvh');
     const upright = window.matchMedia('(orientation: portrait) and (max-width: 820px)');
     let frameH = 832;
     function applyFrame() {
-      const tall = upright.matches ? 1 : 0;
+      let tall = 0;
+      if (upright.matches) {
+        const cs = getComputedStyle(document.querySelector('.shell'));   // (what the phone keeps for itself)
+        const roomH = (dvh.offsetHeight || window.innerHeight) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+        const roomW = document.documentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        tall = Math.max(1256, Math.min(2168, Math.floor(1024 * roomH / Math.max(1, roomW))));
+        if (tall < 1468) tall = 1;
+      }
       if (runtimeReady && Module._bk_web_set_frame) frameH = Module._bk_web_set_frame(tall);
-      else frameH = tall ? 1256 : 832;
+      else frameH = tall > 1 ? tall : tall ? 1256 : 832;
       stageWrap.style.setProperty('--frame-h', String(frameH));
     }
     (upright.addEventListener ? upright.addEventListener('change', applyFrame) : upright.addListener(applyFrame));
+    let frameTimer = 0;
+    window.addEventListener('resize', () => {   // (a phone's address bar comes and goes)
+      clearTimeout(frameTimer);
+      frameTimer = setTimeout(() => { if (upright.matches && !canvasPointers.size) applyFrame(); }, 180);
+    });
     applyFrame();
+
+    // Two fingers look closer, anywhere but on the keys (there they are a chord); while it is close, one finger moves
+    // the view. And the hints under the game name only what its chapters have opened.
+    function syncPage() {
+      if (!started || !runtimeReady) return;
+      const keys = Module._bk_web_keys_out && Module._bk_web_keys_out();
+      const near = window.visualViewport && window.visualViewport.scale > 1.05;
+      canvas.classList.toggle('may-pinch', !keys && !near);
+      canvas.classList.toggle('may-pan', !!near);
+      if (Module._bk_web_knows)
+        for (const el of document.querySelectorAll('.hint[data-from]')) el.hidden = !Module._bk_web_knows(+el.dataset.from);
+    }
+    setInterval(syncPage, 400);
 
     // ---- DIRECT CANVAS MOUSE / TOUCH / WHEEL INTERACTION ----
     function canvasCoords(e) {
@@ -1023,6 +1617,7 @@
           return;
         }
       }
+      if (!started && tgLink.here()) return;   // (0.51: two buttons to choose from: the keys are theirs)
       if (blockKeys.has(e.code)) e.preventDefault();
       if (!started && runtimeReady) {
         startIsland();
@@ -1062,8 +1657,7 @@
           runtimeReady = true;
           applyFrame();
           loaderBar.style.display = 'none';
-          statusText.textContent = 'An island of musical creatures. Wake them up, mix their beats and tunes, and discover 32 hidden styles to invite new friends ashore.';
-          wakeBtn.textContent = 'Start Playing';
+          greet();
           wakeBtn.disabled = false;
         };
         try {

@@ -1,12 +1,19 @@
-# TONEGAKKO — An Island of Sound (`0.49.2` Web)
+# TONEGAKKO — An Island of Sound (`0.51` Web)
 
-Play **Tonegakko `0.49.2` Risograph Edition** directly in your browser: an island of musical creatures where you wake them up, mix their rhythms and moods, and discover 32 hidden styles to invite 14 new friends ashore. The same C99 synth engine and 14 starter sounds as the Brick build, compiled into a single WebAssembly bundle.
+Play **Tonegakko `0.51` Risograph Edition** directly in your browser: an island of musical creatures where you wake them up, mix their rhythms and moods, and discover 32 hidden styles to invite 14 new friends ashore. The same C99 synth engine and 14 starter sounds as the Brick build, compiled into a single WebAssembly bundle.
 
 **Play live:** https://oodplex.github.io/tonegakko-brick-web/
 
 ![14 Tactile 3D-to-Riso Sonari 360-degree turntable](sonari-turntable.gif)
 
-## What's New in `0.49.2`
+## What's New in `0.51`
+- **Send an island as a link:** `ACTIONS`, then `SEND THIS ISLAND`. The link holds the whole island (recorded sounds aside) and nothing is stored on a server. Whoever opens it visits a copy, and can keep it as an island of their own.
+- **`CLIP`:** fifteen seconds of the island with its sound, as a square video to save or share.
+- **Made for a phone:** upright, every page has its own layout with large controls, and the island can be added to the home screen.
+- **Pages redrawn:** `FX` is one landscape that changes with the sound, `SCENES` are postcards of your island, `ARP` is a lily pond, and `STEPS` stands in the sky. The sky, sea and turf of the island are redrawn too.
+- **All eleven effects** can be picked by touch and mouse, and the last seconds' changes are kept when the page is closed.
+
+## In `0.49.2`
 - **The starter quiz, rewritten:** ten clearer questions, two for each of five leanings (pace, colour, heart, room, touch), and each says whether it is about you or about your ears.
 - **Who you are:** after the questions you get a type (THE MIDNIGHT DREAMER, THE GOLDEN TOE-TAPPER and fourteen more), five bars with a line about each, and NOT ME or THAT IS ME!
 - **Your band and your fortune:** each creature's card gives a reason that matches your answers, the island's tuning is said in plain words, and a fortune page sends you off with three lines and three lucky things.
